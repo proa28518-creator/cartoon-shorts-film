@@ -1,0 +1,139 @@
+name: Render Short (20 parallel chunks)
+
+on:
+  workflow_dispatch:
+    inputs:
+      half:
+        description: "Render at half size (540x960) instead of full 1080x1920"
+        type: boolean
+        default: false
+      crf:
+        description: "x264 quality (lower = better, 14-18)"
+        default: "16"
+
+permissions:
+  contents: write
+
+jobs:
+  preflight:
+    name: Preflight — read film timing
+    runs-on: ubuntu-latest
+    outputs:
+      total: ${{ steps.dur.outputs.total }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compute duration
+        id: dur
+        run: |
+          T=$(python3 -c "print(round(sum(float(l.split()[1]) for l in open('films/short_pants/short_pants_timing.txt') if l.strip() and not l.strip().startswith('#')), 2))")
+          echo "total=$T" >> "$GITHUB_OUTPUT"
+          echo "Film duration: $T s"
+
+  render_chunk:
+    name: Chunk ${{ matrix.idx }} / 20
+    needs: preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    strategy:
+      fail-fast: false
+      matrix:
+        idx: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libegl-dev libopengl-dev zlib1g-dev ffmpeg
+
+      - name: Build scene
+        env:
+          EGL_PLATFORM: surfaceless
+        run: |
+          cd cartoon-shorts
+          python3 scripts/short.py build ../films/short_pants/short_pants.cpp
+
+      - name: Render chunk
+        env:
+          EGL_PLATFORM: surfaceless
+          TOTAL: ${{ needs.preflight.outputs.total }}
+          IDX: ${{ matrix.idx }}
+          HALF: ${{ inputs.half }}
+          CRF: ${{ inputs.crf || '16' }}
+        run: |
+          read FROM TO <<< "$(python3 -c 'import os; total=float(os.environ["TOTAL"]); idx=int(os.environ["IDX"]); n=20; F=round(total*30); f0=round(idx*F/n); f1=F if idx==n-1 else round((idx+1)*F/n); print(f"{f0/30:.6f} {f1/30:.6f}")')"
+          echo "chunk $IDX: $FROM -> $TO s"
+          mkdir -p "$GITHUB_WORKSPACE/chunks"
+          OUT="$GITHUB_WORKSPACE/chunks/chunk_$(printf '%02d' "$IDX").mp4"
+          EXTRA=""
+          if [ "$HALF" = "true" ]; then EXTRA="--half"; fi
+          cd cartoon-shorts/engine
+          RK_ROOT="$PWD" ../../films/short_pants/out/.build/short_pants video short_pants "$OUT" --from "$FROM" --to "$TO" --crf "$CRF" $EXTRA
+          ffprobe -v error -show_entries format=duration -of default=nw=1 "$OUT"
+
+      - name: Upload chunk
+        uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.idx }}
+          path: chunks/chunk_*.mp4
+          retention-days: 3
+
+  merge:
+    name: Merge 20 chunks + voice + Arabic subtitles
+    needs: [preflight, render_chunk]
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all chunks
+        uses: actions/download-artifact@v4
+        with:
+          path: chunks
+          pattern: chunk-*
+          merge-multiple: true
+
+      - name: Install ffmpeg
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y ffmpeg
+
+      - name: Concatenate chunks
+        run: |
+          cd chunks
+          ls -v chunk_*.mp4 | sed "s/^/file '/; s/$/'/" > list.txt
+          cat list.txt
+          ffmpeg -v error -y -f concat -safe 0 -i list.txt -c copy ../merged.mp4
+          ffprobe -v error -show_entries format=duration -of default=nw=1 ../merged.mp4
+
+      - name: Burn Arabic captions and add voice
+        env:
+          TOTAL: ${{ needs.preflight.outputs.total }}
+        run: |
+          mkdir -p final
+          ffmpeg -v error -y -i merged.mp4 -i films/short_pants/voice.wav \
+            -map 0:v:0 -map 1:a:0 \
+            -vf "ass=films/short_pants/captions.ass:fontsdir=assets/fonts" \
+            -c:v libx264 -preset medium -crf "${{ inputs.crf || '16' }}" -pix_fmt yuv420p \
+            -c:a aac -b:a 192k -af apad -t "$TOTAL" -movflags +faststart \
+            final/short_pants.mp4
+          ffprobe -v error -show_entries format=duration,size -of default=nw=1 final/short_pants.mp4
+
+      - name: Upload final film
+        uses: actions/upload-artifact@v4
+        with:
+          name: final-short-pants
+          path: final/short_pants.mp4
+          retention-days: 14
+
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="render-${{ github.run_number }}"
+          gh release create "$TAG" final/short_pants.mp4 \
+            --title "short_pants — render #${{ github.run_number }}" \
+            --notes "Cartoon Shorts render on GitHub (20 parallel chunks). 1080x1920, 30 fps, 60.56 s, Arabic voice + burned subtitles." || true

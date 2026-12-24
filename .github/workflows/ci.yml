@@ -1,0 +1,38 @@
+name: CI — build scene and render stills
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build-and-still:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y clang libegl-dev libopengl-dev zlib1g-dev ffmpeg
+
+      - name: Build the scene
+        env:
+          EGL_PLATFORM: surfaceless
+        run: |
+          cd cartoon-shorts
+          python3 scripts/short.py build ../films/short_pants/short_pants.cpp
+
+      - name: Render test stills
+        env:
+          EGL_PLATFORM: surfaceless
+        run: |
+          mkdir -p stills
+          cd cartoon-shorts/engine
+          RK_ROOT="$PWD" ../../films/short_pants/out/.build/short_pants still short_pants 0.62,2.5,12.0,18.0,27.5,40.0,49.2,59.0 "$GITHUB_WORKSPACE/stills/%04d.png" --half
+
+      - name: Upload stills
+        uses: actions/upload-artifact@v4
+        with:
+          name: test-stills
+          path: stills/*.png

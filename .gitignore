@@ -1,0 +1,7 @@
+# Build output and renders
+out/
+build/
+__pycache__/
+*.pyc
+.cache/
+.DS_Store

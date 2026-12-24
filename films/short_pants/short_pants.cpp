@@ -1,4 +1,4 @@
-// Short film "short_pants" — Telescope Mystery, 65.45 s, 28 shots.
+// Short film "short_pants" — Telescope Mystery, 65.45 s, 12 shots.
 // Voice: hady-raie-sljvoqm0b (Arabic, 65.45 s). Captions follow short_pants_timing.txt.
 // Scene builds the world for each shot; lengths live in short_pants_timing.txt.
 

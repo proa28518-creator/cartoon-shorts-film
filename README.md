@@ -3,6 +3,11 @@
 فيلم Short رأسي (1080×1920، 30 fps، 60.56 ثانية) بصوت عربي، مبني بمحرك
 **Cartoon Shorts** (C++ / OpenGL) وskill `cartoon-shorts`.
 
+## الفيلم النهائي
+
+- `short_pants.mp4` — النسخة الكاملة 1080×1920، 30 fps، 60.56 ث، صوت عربي + كابشن محروق (32.9 MB).
+- Releases: https://github.com/proa28518-creator/cartoon-shorts-film/releases
+
 ## المحتويات
 
 | المسار | الوصف |

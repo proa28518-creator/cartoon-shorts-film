@@ -136,4 +136,4 @@ jobs:
           TAG="render-${{ github.run_number }}"
           gh release create "$TAG" final/short_pants.mp4 \
             --title "short_pants — render #${{ github.run_number }}" \
-            --notes "Cartoon Shorts render on GitHub (20 parallel chunks). 1080x1920, 30 fps, 60.56 s, Arabic voice + burned subtitles." || true
+            --notes "Cartoon Shorts render on GitHub (20 parallel chunks). 1080x1920, 30 fps, 65.45 s, Arabic voice + burned subtitles." || true

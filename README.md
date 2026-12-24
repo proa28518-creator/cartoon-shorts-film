@@ -1,11 +1,11 @@
-# cartoon-shorts-film — «بنطلونات انفجرت»
+# cartoon-shorts-film — تلسكوب وميكروفون
 
-فيلم Short رأسي (1080×1920، 30 fps، 60.56 ثانية) بصوت عربي، مبني بمحرك
+فيلم Short رأسي (1080×1920، 30 fps، 65.45 ثانية) بصوت عربي، مبني بمحرك
 **Cartoon Shorts** (C++ / OpenGL) وskill `cartoon-shorts`.
 
 ## الفيلم النهائي
 
-- `short_pants.mp4` — النسخة الكاملة 1080×1920، 30 fps، 60.56 ث، صوت عربي + كابشن محروق (32.9 MB).
+- `short_pants.mp4` — النسخة الكاملة 1080×1920، 30 fps، 65.45 ث، صوت عربي + كابشن محروق (32.9 MB).
 - Releases: https://github.com/proa28518-creator/cartoon-shorts-film/releases
 
 ## المحتويات
@@ -13,9 +13,9 @@
 | المسار | الوصف |
 |---|---|
 | `cartoon-shorts/` | مهارة Cartoon Shorts كاملة: `SKILL.md`، `engine/`، `scripts/short.py`، القوالب والمراجع. |
-| `films/short_pants/short_pants.cpp` | مشهد الفيلم: 28 لقطة تتبع صوت «بنطلونات انفجرت». |
-| `films/short_pants/short_pants_timing.txt` | أطوال اللقطات (المجموع 60.56 ث). |
-| `films/short_pants/voice.wav` | الصوت الأصلي (60.56 ث، مونو 24 kHz). |
+| `films/short_pants/short_pants.cpp` | مشهد الفيلم: 12 لقطة تتبع صوت تلسكوب/ميكروفون. |
+| `films/short_pants/short_pants_timing.txt` | أطوال اللقطات (المجموع 65.45 ث). |
+| `films/short_pants/voice.wav` | الصوت الأصلي (65.45 ث، مونو 24 kHz). |
 | `films/short_pants/captions.ass` | كابشن عربي متزامن مع الكلمات (158 سطرًا). |
 | `assets/fonts/Cairo.ttf` | خط عربي للكابشن. |
 | `.github/workflows/ci.yml` | بناء المشهد + صور اختبار عند كل push. |
@@ -57,10 +57,7 @@ python3 scripts/short.py film ../films/short_pants/short_pants.cpp --voice ../fi
 > ملاحظة: محرك `cartoon-shorts` يرسم كابشن إنجليزي بخط لاتيني فقط؛ لذلك
 > الكابشن العربي يُحرق في مرحلة الدمج بـ ffmpeg/libass من `captions.ass`.
 
-## المشهد (28 لقطة)
+## المشهد (12 لقطة)
 
-`pants_bang` → `throw_out` → `not_alone` → `others` → `on_fire` → `clothesline`
-→ `what_makes` → `sun_eye` → `flower` → `poison` → `meadows` → `crazy` → `milk`
-→ `government` → `spray` → `spray_wide` → `spray_pants` → `evaporate`
-→ `hidden` → `oxygen` → `sulfur` → `heater` → `boom` → `run` → `learn`
-→ `gone` → `flower_wide` → `flower_end`
+`telescope` → `microscope` → `focus` → `zoom` → `adjust` → `view`
+→ `capture` → `analyze` → `process` → `display` → `export` → `review`
